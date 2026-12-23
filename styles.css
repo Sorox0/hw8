@@ -185,6 +185,10 @@ select.form-input {
     color: var(--clr-text);
 }
 
+.submit-button:hover, .cancel-button:hover {
+    opacity: .8;
+}
+
 
 /* =========================
    6. Filter

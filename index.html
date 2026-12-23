@@ -19,14 +19,14 @@
         </section>
         <section class="manage-sessions">
             <h3 class="section-title">افزودن جلسه</h3>
-            <form class="session-form">
+            <form class="session-form" id="session-form">
                 <div class="form-group">
                     <label for="session-title" class="form-label">عنوان</label>
-                    <input type="text" class="form-input" id="session-title" />
+                    <input type="text" class="form-input" id="session-title" name="session-title">
                 </div>
                 <div class="form-group">
                     <label for="session-minutes" class="form-label">دقیقه</label>
-                    <input type="number" class="form-input" id="session-minutes" />
+                    <input type="number" class="form-input" id="session-minutes" name="session-minutes">
                 </div>
                 <div class="form-group">
                     <label for="session-state" class="form-label">وضعیت</label>
@@ -61,7 +61,7 @@
 
         <section class="sessions" id="sessions">
             <!-- temporary placeholder for now -->
-            <p class="counter-text">2 جلسه - مجموع 90 دقیقه</p>
+            <p class="counter-text" id="counter-text">2 جلسه - مجموع 90 دقیقه</p>
 
             <div class="session-card">
                 <div class="session-info">
@@ -91,6 +91,8 @@
             </div>
         </section>
     </main>
+
+    <script type="module" src="app.js"></script>
 </body>
 
 </html>
