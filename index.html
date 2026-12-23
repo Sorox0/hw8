@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Forms</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&display=swap" rel="stylesheet" />
+</head>
+
+<body>
+    <main class="main">
+        <section class="hero">
+            <h1>جلسه‌های مطالعه</h1>
+            <p>ثبت، ویرایش و فیلتر جلسه‌ها</p>
+        </section>
+        <section class="manage-sessions">
+            <h3 class="section-title">افزودن جلسه</h3>
+            <form class="session-form">
+                <div class="form-group">
+                    <label for="session-title" class="form-label">عنوان</label>
+                    <input type="text" class="form-input" id="session-title" />
+                </div>
+                <div class="form-group">
+                    <label for="session-minutes" class="form-label">دقیقه</label>
+                    <input type="number" class="form-input" id="session-minutes" />
+                </div>
+                <div class="form-group">
+                    <label for="session-state" class="form-label">وضعیت</label>
+                    <select name="session-state" id="session-state" class="form-input">
+                        <option value="planned" selected>برنامه ریزی شده</option>
+                        <option value="done">انجام شده</option>
+                    </select>
+                </div>
+                <div class="form-submit-group">
+                    <input type="submit" class="submit-button" id="manage-sessions-button" value="افزودن">
+                </div>
+            </form>
+        </section>
+
+        <section class="filter">
+            <h3 class="section-title">فیلتر</h3>
+            <form action="" class="filter-form">
+                <div class="form-group">
+                    <label for="search-input" class="form-label">جست‌وجو در عنوان</label>
+                    <input type="text" class="form-input" id="search-input" placeholder="مثلاً ریاضی">
+                </div>
+                <div class="form-group">
+                    <label for="filter-state" class="form-label">جست‌وجو در عنوان</label>
+                    <select name="filter-state" id="filter-state" class="form-input">
+                        <option value="all" selected>همه</option>
+                        <option value="planned">برنامه ریزی شده</option>
+                        <option value="done">انجام شده</option>
+                    </select>
+                </div>
+            </form>
+        </section>
+
+        <section class="sessions" id="sessions">
+            <!-- temporary placeholder for now -->
+            <p class="counter-text">2 جلسه - مجموع 90 دقیقه</p>
+
+            <div class="session-card">
+                <div class="session-info">
+                    <span class="session-title">ریاضی</span>
+                    <div class="session-meta">
+                        <span class="session-minutes">50 دقیقه</span>
+                        <span class="status-tag" data-status="done">انجام شده</span>
+                    </div>
+                </div>
+                <div class="session-actions">
+                    <button class="edit-button">ویرایش</button>
+                    <button class="delete-button">حذف</button>
+                </div>
+            </div>
+            <div class="session-card">
+                <div class="session-info">
+                    <span class="session-title">فیزیک</span>
+                    <div class="session-meta">
+                        <span class="session-minutes">40 دقیقه</span>
+                        <span class="status-tag" data-status="planned">برنامه‌ریزی شده</span>
+                    </div>
+                </div>
+                <div class="session-actions">
+                    <button class="edit-button">ویرایش</button>
+                    <button class="delete-button">حذف</button>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+
+</html>

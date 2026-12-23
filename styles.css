@@ -1,0 +1,355 @@
+
+/* =========================
+   1. Variables
+========================= */
+
+:root {
+    --clr-title: #1c2b26;
+    --clr-text: #5b6d66;
+    --clr-primary: #0d6e56;
+    --clr-accent: #e3f3ec;
+
+    --clr-bg: linear-gradient(0deg, #ecf1ef, #d0e3dc);
+    --clr-surface: #fff;
+    --clr-border: #e1e5e3;
+
+    --clr-danger: #a65350;
+    --clr-danger-bg: #f8e6e3;
+    --clr-danger-border: #f0d4d0;
+
+    --clr-info: #50718f;
+    --clr-info-bg: #e3eff8;
+
+    --clr-success: #337c65;
+    --clr-success-bg: #e2f5ef;
+}
+
+
+/* =========================
+   2. General
+========================= */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    padding: .5rem;
+
+    font-family: "Vazirmatn", Tahoma, Arial, sans-serif;
+    line-height: 1.7;
+    color: var(--clr-text);
+
+    background: var(--clr-bg);
+}
+
+.main {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+
+/* =========================
+   3. Hero
+========================= */
+
+.hero {
+    margin-bottom: .75rem;
+}
+
+.hero h1 {
+    color: var(--clr-title);
+    font-size: 1.5rem;
+}
+
+.hero p {
+    font-size: .8rem;
+}
+
+
+/* =========================
+   4. Shared Sections
+========================= */
+
+.manage-sessions,
+.filter,
+.sessions {
+    padding: 1rem;
+
+    background-color: var(--clr-surface);
+    border: 1px solid var(--clr-border);
+    border-radius: .9rem;
+}
+
+.section-title {
+    margin-bottom: .75rem;
+
+    color: var(--clr-title);
+    font-size: .9rem;
+}
+
+
+/* =========================
+   5. Add / Edit Form
+========================= */
+
+.session-form {
+    display: flex;
+    flex-direction: column;
+    gap: .65rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+}
+
+.form-submit-group {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    width: fit-content;
+}
+
+.form-label {
+    color: var(--clr-title);
+    font-size: .8rem;
+    font-weight: 500;
+}
+
+.form-input {
+    width: 100%;
+    min-height: 2.15rem;
+    padding: .4rem .6rem;
+
+    border: 1px solid var(--clr-border);
+    border-radius: .55rem;
+    outline: none;
+
+    background-color: var(--clr-surface);
+    color: var(--clr-text);
+    font: inherit;
+    font-size: .85rem;
+}
+
+.form-input:focus {
+    border-color: var(--clr-primary);
+}
+
+select.form-input {
+    cursor: pointer;
+}
+
+
+/* Form Buttons */
+
+.form-actions {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-top: .15rem;
+}
+
+.submit-button,
+.cancel-button {
+    padding: .35rem .8rem;
+
+    border: 1px solid transparent;
+    border-radius: .5rem;
+
+    font: inherit;
+    font-size: .8rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.submit-button {
+    background-color: var(--clr-primary);
+    color: white;
+}
+
+.cancel-button {
+    border-color: var(--clr-border);
+    background-color: #f5f6f5;
+    color: var(--clr-text);
+}
+
+
+/* =========================
+   6. Filter
+========================= */
+
+.filter-form {
+    display: grid;
+    grid-template-columns: 1.2fr .8fr;
+    gap: .65rem;
+}
+
+
+/* =========================
+   7. Sessions
+========================= */
+
+.sessions {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+}
+
+.counter-text {
+    padding: .45rem .75rem;
+    margin-bottom: .5rem;
+
+    border-radius: .6rem;
+    background-color: var(--clr-accent);
+
+    color: var(--clr-primary);
+    font-size: .8rem;
+    font-weight: bold;
+}
+
+.session-list {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+
+
+/* Session Card */
+
+.session-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+
+    padding: .55rem .75rem;
+
+    border: 1px solid var(--clr-border);
+    border-radius: .65rem;
+    background-color: #fcfbfc;
+}
+
+.session-info {
+    min-width: 0;
+}
+
+.session-title {
+    color: var(--clr-title);
+    font-size: .9rem;
+    font-weight: 700;
+}
+
+.session-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .4rem;
+
+    font-size: .7rem;
+}
+
+.session-minutes {
+    color: var(--clr-text);
+}
+
+
+/* Status Tags */
+
+.status-tag {
+    padding: .1rem .4rem;
+    border-radius: 1rem;
+    font-size: .65rem;
+}
+
+.status-tag[data-status = "planned"]{
+    color: var(--clr-info);
+    background-color: var(--clr-info-bg);
+}
+
+.status-tag[data-status = "done"]{
+    color: var(--clr-success);
+    background-color: var(--clr-success-bg);
+}
+
+
+/* Session Buttons */
+
+.session-actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: .35rem;
+}
+
+.edit-button,
+.delete-button {
+    padding: .3rem .6rem;
+
+    border: 1px solid transparent;
+    border-radius: .45rem;
+
+    font: inherit;
+    font-size: .75rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.edit-button {
+    background-color: var(--clr-primary);
+    color: white;
+}
+
+.delete-button {
+    color: var(--clr-danger);
+    background-color: var(--clr-danger-bg);
+    border-color: var(--clr-danger-border);
+}
+
+
+/* =========================
+   8. Hover / Focus
+========================= */
+
+button {
+    transition: opacity .15s ease;
+}
+
+button:hover {
+    opacity: .8;
+}
+
+button:focus-visible {
+    outline: 2px solid var(--clr-primary);
+    outline-offset: 2px;
+}
+
+
+/* =========================
+   9. Responsive
+========================= */
+
+@media (max-width: 480px) {
+
+    .filter-form {
+        grid-template-columns: 1fr;
+    }
+
+    .session-card {
+        flex-wrap: wrap;
+    }
+
+    .session-actions {
+        margin-inline-start: auto;
+    }
+}
