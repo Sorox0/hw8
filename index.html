@@ -22,11 +22,13 @@
             <form class="session-form" id="session-form">
                 <div class="form-group">
                     <label for="session-title" class="form-label">عنوان</label>
-                    <input type="text" class="form-input" id="session-title" name="session-title">
+                    <input type="text" class="form-input" id="session-title" name="session-title" maxlength="50"
+                        required />
                 </div>
                 <div class="form-group">
                     <label for="session-minutes" class="form-label">دقیقه</label>
-                    <input type="number" class="form-input" id="session-minutes" name="session-minutes">
+                    <input type="number" class="form-input" id="session-minutes" name="session-minutes" min="10"
+                        max="180" step="1" required />
                 </div>
                 <div class="form-group">
                     <label for="session-state" class="form-label">وضعیت</label>
@@ -36,17 +38,17 @@
                     </select>
                 </div>
                 <div class="form-submit-group">
-                    <input type="submit" class="submit-button" id="manage-sessions-button" value="افزودن">
+                    <input type="submit" class="submit-button" id="manage-sessions-button" value="افزودن" />
                 </div>
             </form>
         </section>
 
         <section class="filter">
             <h3 class="section-title">فیلتر</h3>
-            <form action="" class="filter-form">
+            <form action="" class="filter-form" id="filter-form">
                 <div class="form-group">
                     <label for="search-input" class="form-label">جست‌وجو در عنوان</label>
-                    <input type="text" class="form-input" id="search-input" placeholder="مثلاً ریاضی">
+                    <input type="text" class="form-input" id="search-input" placeholder="مثلاً ریاضی" />
                 </div>
                 <div class="form-group">
                     <label for="filter-state" class="form-label">وضعیت</label>
@@ -60,34 +62,8 @@
         </section>
 
         <section class="sessions" id="sessions">
-            <!-- temporary placeholder for now -->
-            <p class="counter-text" id="counter-text">2 جلسه - مجموع 90 دقیقه</p>
-
-            <div class="session-card">
-                <div class="session-info">
-                    <span class="session-title">ریاضی</span>
-                    <div class="session-meta">
-                        <span class="session-minutes">50 دقیقه</span>
-                        <span class="status-tag" data-status="done">انجام شده</span>
-                    </div>
-                </div>
-                <div class="session-actions">
-                    <button class="edit-button">ویرایش</button>
-                    <button class="delete-button">حذف</button>
-                </div>
-            </div>
-            <div class="session-card">
-                <div class="session-info">
-                    <span class="session-title">فیزیک</span>
-                    <div class="session-meta">
-                        <span class="session-minutes">40 دقیقه</span>
-                        <span class="status-tag" data-status="planned">برنامه‌ریزی شده</span>
-                    </div>
-                </div>
-                <div class="session-actions">
-                    <button class="edit-button">ویرایش</button>
-                    <button class="delete-button">حذف</button>
-                </div>
+            <p class="counter-text" id="counter-text">Counter Not Loaded!!!</p>
+            <div class="session-list">
             </div>
         </section>
     </main>

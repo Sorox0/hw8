@@ -1,12 +1,38 @@
 import { tempData } from "./scripts/data.js"
 
+// ============================================
+// Variables
+// ============================================
 const sessionForm = document.querySelector("#session-form")
 const searchInput = document.querySelector("#search-input")
 const filterState = document.querySelector("#filter-state")
 const sessions = document.querySelector("#sessions")
 const counterText = document.querySelector("#counter-text")
 
+// ============================================
+// Local Storage
+// ============================================
+const savedSessionData = localStorage.getItem("sessionData")
+let sessionData = savedSessionData ? JSON.parse(savedSessionData) : []
 
+function updateLocalStorage() {
+    localStorage.setItem("sessionData", JSON.stringify(sessionData))
+}
+
+// ============================================
+// Calc Functions
+// ============================================
+// ID Generator
+
+function updateIdCounter(data) {
+    const maxId = data.reduce((max, session) => {
+        return Math.max(max, session.id)
+    }, 0)
+
+    return maxId ? maxId + 1 : 1
+}
+
+// CounterText
 function formatTime(totalMinutes) {
     const hours = Math.floor(totalMinutes / 60)
     const minutes = totalMinutes % 60
@@ -17,7 +43,7 @@ function formatTime(totalMinutes) {
         result += `${hours} ساعت `
     }
 
-    if (hours > 0 && minutes > 0){
+    if (hours > 0 && minutes > 0) {
         result += " و "
     }
 
@@ -28,11 +54,14 @@ function formatTime(totalMinutes) {
     return result.trim()
 }
 
-function renderSessions(data){
+// ============================================
+// Render
+// ============================================
+function renderSessions(data) {
     sessions.replaceChildren()
-    if(data.length === 0){
+    if (data.length === 0) {
         counterText.textContent = "جلسه‌ای اضافه نشده"
-    }else{
+    } else {
         const totalMinutes = data.reduce((acc, curr) => {
             acc += curr.minutes
             return acc
@@ -42,13 +71,15 @@ function renderSessions(data){
         console.log(totalMinutes)
     }
     sessions.append(counterText)
+    const sessionList = document.createElement("div")
+    sessionList.className = "session-list"
 
     data.forEach(item => {
         const sessionCard = document.createElement("div")
         sessionCard.className = "session-card"
         sessionCard.dataset.sessionId = item.sessionId
 
-        
+
         const sessionInfo = document.createElement("div")
         sessionInfo.className = "session-info"
 
@@ -66,7 +97,7 @@ function renderSessions(data){
         const statusTag = document.createElement("span")
         statusTag.className = "status-tag"
         statusTag.dataset.status = item.status
-        statusTag.textContent = item.status === "done"? "انجام شده":"برنامه‌ریزی شده"
+        statusTag.textContent = item.status === "done" ? "انجام شده" : "برنامه‌ریزی شده"
 
 
         const sessionActions = document.createElement("div")
@@ -80,19 +111,46 @@ function renderSessions(data){
         deleteButton.className = "delete-button"
         deleteButton.textContent = "حذف"
 
-        
+
         sessionActions.append(editButton, deleteButton)
         sessionMeta.append(sessionMinutes, statusTag)
         sessionInfo.append(sessionTitle, sessionMeta)
         sessionCard.append(sessionInfo, sessionActions)
-        sessions.append(sessionCard)
+        sessionList.append(sessionCard)
     });
+    sessions.append(sessionList)
 }
 
-renderSessions(tempData)
-//todo render cards UPDATE: amlost Done
-//todo local storage
-//todo add sessions
+// ============================================
+// Event Listeners
+// ============================================
+sessionForm.addEventListener("submit", event => {
+    event.preventDefault()
+    const newSessionData = new FormData(sessionForm)
+    const newSession = {
+        id: updateIdCounter(sessionData),
+        title: newSessionData.get("session-title").trim(),
+        minutes: Number(newSessionData.get("session-minutes")),
+        status: newSessionData.get("session-state")
+    }
+    console.log(newSession);
+    sessionData.push(newSession)
+    updateLocalStorage()
+    renderSessions(sessionData)
+
+})
+
+// ============================================
+// Runtime
+// ============================================
+renderSessions(sessionData)
+
+// ============================================
+// Notes
+// ============================================
+//todo render cards UPDATE: Done for Now
+//todo local storage UPDATE: Done for Now
+//todo add sessions UPDATE: Done for Now
 //todo edit sessions
 //todo search and filter
 //todo URL and searchparams
