@@ -12,18 +12,45 @@ const counterText = document.querySelector("#counter-text")
 // ============================================
 // Local Storage
 // ============================================
-const savedSessionData = localStorage.getItem("sessionData")
-let sessionData = savedSessionData ? JSON.parse(savedSessionData) : []
+
+function getLocalStorage() {
+    const savedData = localStorage.getItem("sessionData")
+    let Data = savedData ? JSON.parse(savedData) : []
+    if(!isValidSession(Data)){
+        throw new Error("Invalid Local Storage Session Data")
+    }
+    return Data
+}
 
 function updateLocalStorage() {
     localStorage.setItem("sessionData", JSON.stringify(sessionData))
 }
 
 // ============================================
-// Calc Functions
+// Component Functions
 // ============================================
-// ID Generator
+// Local Storage Validation
+function isValidSession(sessions) {
+    return sessions?.every(session => {
+        return (
+            session !== null &&
+            typeof session === "object" &&
+            !Array.isArray(session) &&
+            Number.isInteger(session.id) &&
+            session.id > 0 &&
+            typeof session.title === "string" &&
+            session.title === session.title.trim() &&
+            session.title.length >= 1 &&
+            session.title.length <= 50 &&
+            Number.isInteger(session.minutes) &&
+            session.minutes >= 10 &&
+            session.minutes <= 180 &&
+            (session.status === "planned" || session.status === "done")
+        )
+    })
+}
 
+// ID Generator
 function updateIdCounter(data) {
     const maxId = data.reduce((max, session) => {
         return Math.max(max, session.id)
@@ -77,7 +104,7 @@ function renderSessions(data) {
     data.forEach(item => {
         const sessionCard = document.createElement("div")
         sessionCard.className = "session-card"
-        sessionCard.dataset.sessionId = item.sessionId
+        sessionCard.dataset.sessionId = item.id
 
 
         const sessionInfo = document.createElement("div")
@@ -126,23 +153,37 @@ function renderSessions(data) {
 // ============================================
 sessionForm.addEventListener("submit", event => {
     event.preventDefault()
+
     const newSessionData = new FormData(sessionForm)
-    const newSession = {
-        id: updateIdCounter(sessionData),
-        title: newSessionData.get("session-title").trim(),
-        minutes: Number(newSessionData.get("session-minutes")),
-        status: newSessionData.get("session-state")
-    }
-    console.log(newSession);
+
+    const rawTitle = newSessionData.get("session-title")
+    if (typeof rawTitle !== "string") return;
+    const title = rawTitle.trim()
+    if (!title || title.length > 50) return;
+
+    const rawMinutes = newSessionData.get("session-minutes")
+    if (!rawMinutes.trim()) return;
+    const minutes = Number(rawMinutes)
+    if (!Number.isInteger(minutes) || minutes < 10 || minutes > 180) return;
+
+    const status = newSessionData.get("session-state")
+    if (status !== "planned" && status !== "done") return;
+
+    const id = updateIdCounter(sessionData)
+
+    const newSession = { id, title, minutes, status }
+
     sessionData.push(newSession)
     updateLocalStorage()
     renderSessions(sessionData)
 
+    sessionForm.reset()
 })
 
 // ============================================
 // Runtime
 // ============================================
+let sessionData = getLocalStorage()
 renderSessions(sessionData)
 
 // ============================================
