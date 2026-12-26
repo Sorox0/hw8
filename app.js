@@ -3,11 +3,23 @@ import { tempData } from "./scripts/data.js"
 // ============================================
 // Variables
 // ============================================
+// Manage Sessions Form
 const sessionForm = document.querySelector("#session-form")
-const searchInput = document.querySelector("#search-input")
-const filterState = document.querySelector("#filter-state")
+const sessionFormTitle = document.querySelector("#session-title")
+const sessionFormMinutes = document.querySelector("#session-minutes")
+const sessionFormState = document.querySelector("#session-state")
+const manageSessionsBtn = document.querySelector("#manage-sessions-button")
+let manageSessionsAction = manageSessionsBtn.dataset.action
+const formCancelBtn = document.querySelector("#form-cancel-button")
+
+// Sessions List
 const sessions = document.querySelector("#sessions")
 const counterText = document.querySelector("#counter-text")
+
+// Search / Filter Form
+const filter = document.querySelector("#filter")
+const searchInput = document.querySelector("#search-input")
+const filterState = document.querySelector("#filter-state") // all / planned / done
 
 // ============================================
 // Local Storage
@@ -50,15 +62,6 @@ function isValidSession(sessions) {
     })
 }
 
-// ID Generator
-function updateIdCounter(data) {
-    const maxId = data.reduce((max, session) => {
-        return Math.max(max, session.id)
-    }, 0)
-
-    return maxId ? maxId + 1 : 1
-}
-
 // CounterText
 function formatTime(totalMinutes) {
     const hours = Math.floor(totalMinutes / 60)
@@ -79,6 +82,35 @@ function formatTime(totalMinutes) {
     }
 
     return result.trim()
+}
+
+// ID Generator
+function updateIdCounter(data) {
+    const maxId = data.reduce((max, session) => {
+        return Math.max(max, session.id)
+    }, 0)
+
+    return maxId ? maxId + 1 : 1
+}
+
+function changeManageSessionsBtn(state, targetId){
+    if(typeof state !== "string" || !(state === "add" || state === "edit")){
+        throw new Error("Invalid Manage Sessions State")
+    }
+    else{
+        manageSessionsBtn.dataset.action, manageSessionsAction = state 
+        
+        if(manageSessionsAction === "edit"){
+            manageSessionsBtn.value = "ویرایش"
+            manageSessionsBtn.dataset.targetId = String(targetId)
+            formCancelBtn.dataset.display = "visible"
+        }else{
+            manageSessionsBtn.value = "افزودن"
+            manageSessionsBtn.dataset.targetId = ""
+            formCancelBtn.dataset.display = "hidden"
+
+        }
+    }
 }
 
 // ============================================
@@ -151,9 +183,9 @@ function renderSessions(data) {
 // ============================================
 // Event Listeners
 // ============================================
+// Manage Sessions (Add/Edit Sessions)
 sessionForm.addEventListener("submit", event => {
     event.preventDefault()
-
     const newSessionData = new FormData(sessionForm)
 
     const rawTitle = newSessionData.get("session-title")
@@ -169,16 +201,85 @@ sessionForm.addEventListener("submit", event => {
     const status = newSessionData.get("session-state")
     if (status !== "planned" && status !== "done") return;
 
-    const id = updateIdCounter(sessionData)
+    if(manageSessionsAction === "add"){
+    
+        const id = updateIdCounter(sessionData)
+    
+        const newSession = { id, title, minutes, status }
+    
+        sessionData.push(newSession)
+        updateLocalStorage()
+        renderSessions(sessionData)
+    }else if(manageSessionsAction === "edit"){
+        sessionData = sessionData.map(session => {
+            if(session.id === Number(manageSessionsBtn.dataset.targetId)){
+                console.log(session)
+                const id = Number(manageSessionsBtn.dataset.targetId)
+                const editedSession = {id, title, minutes, status}
+                console.log(editedSession)
+                return editedSession
+            }else{
+                return session
+            }
+        })
+        updateLocalStorage()
+        renderSessions(sessionData)
+        changeManageSessionsBtn("add")
+    }else{
+        return
+    }
 
-    const newSession = { id, title, minutes, status }
-
-    sessionData.push(newSession)
-    updateLocalStorage()
-    renderSessions(sessionData)
 
     sessionForm.reset()
 })
+// Canceling Manage Sessions (works just as fine without this, lol)
+formCancelBtn.addEventListener("click", event => {
+    changeManageSessionsBtn("add")
+    sessionForm.reset()
+})
+
+// Session List Buttons (Edit/ Delete Sessions)
+sessions.addEventListener("click", event => {
+    if(!(event.target instanceof Element)) return;
+    // console.log(event.target)
+    const btn = event.target.closest("button")
+    if(!btn || !sessions.contains(btn)) return;
+
+    const card = btn.closest(".session-card")
+    if(!card || !sessions.contains(card)) return;
+
+    const cardId = Number(card.dataset.sessionId)
+
+    if(btn.classList.contains("edit-button")){
+        console.log(`Editing Session ${cardId}`)
+        const targetSession = sessionData.find(item => {
+            return item.id === cardId
+        })
+
+        if(!targetSession) return;
+
+        sessionFormTitle.value = targetSession.title
+        sessionFormMinutes.value = targetSession.minutes
+        sessionFormState.value = targetSession.status
+        
+        changeManageSessionsBtn("edit", cardId)
+        
+    }
+
+    if(btn.classList.contains("delete-button")){
+        console.log(`Deleting Session ${cardId}`)
+        sessionData = sessionData.filter(item => {
+            return item.id !== cardId
+        })
+        updateLocalStorage()
+        renderSessions(sessionData)
+    }
+
+    // console.log(btn, card, cardId)
+})
+
+// Search / Filter Form
+
 
 // ============================================
 // Runtime
@@ -192,6 +293,6 @@ renderSessions(sessionData)
 //todo render cards UPDATE: Done for Now
 //todo local storage UPDATE: Done for Now
 //todo add sessions UPDATE: Done for Now
-//todo edit sessions
+//todo edit sessions UPDATE: Done for Now
 //todo search and filter
 //todo URL and searchparams

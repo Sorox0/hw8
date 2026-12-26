@@ -38,12 +38,13 @@
                     </select>
                 </div>
                 <div class="form-submit-group">
-                    <input type="submit" class="submit-button" id="manage-sessions-button" value="افزودن" />
+                    <input type="submit" class="submit-button" id="manage-sessions-button" value="افزودن" data-action="add" data-targetId=""/>
+                    <button class="cancel-button" data-display="hidden" id="form-cancel-button">انصراف</button>
                 </div>
             </form>
         </section>
 
-        <section class="filter">
+        <section class="filter" id="filter">
             <h3 class="section-title">فیلتر</h3>
             <form action="" class="filter-form" id="filter-form">
                 <div class="form-group">
