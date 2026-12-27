@@ -27,7 +27,7 @@ const filterState = document.querySelector("#filter-state") // all / planned / d
 function getLocalStorage() {
     const savedData = localStorage.getItem("sessionData")
     let Data = savedData ? JSON.parse(savedData) : []
-    if(!isValidSession(Data)){
+    if (!isValidSession(Data)) {
         throw new Error("Invalid Local Storage Session Data")
     }
     return Data
@@ -92,19 +92,19 @@ function updateIdCounter(data) {
     return maxId ? maxId + 1 : 1
 }
 
-function changeManageSessionsBtn(state, targetId){
-    if(typeof state !== "string" || !(state === "add" || state === "edit")){
+function changeManageSessionsBtn(state, targetId) {
+    if (typeof state !== "string" || !(state === "add" || state === "edit")) {
         throw new Error("Invalid Manage Sessions State")
     }
-    else{
+    else {
         manageSessionsBtn.dataset.action = state
-        manageSessionsAction = state 
-        
-        if(manageSessionsAction === "edit"){
+        manageSessionsAction = state
+
+        if (manageSessionsAction === "edit") {
             manageSessionsBtn.value = "ویرایش"
             manageSessionsBtn.dataset.targetId = String(targetId)
             formCancelBtn.dataset.display = "visible"
-        }else{
+        } else {
             manageSessionsBtn.value = "افزودن"
             manageSessionsBtn.dataset.targetId = ""
             formCancelBtn.dataset.display = "hidden"
@@ -132,10 +132,10 @@ function getFilteredSessions() {
 function renderSessions(data) {
     sessions.replaceChildren()
     if (data.length === 0) {
-        if(sessionData.length === 0){
+        if (sessionData.length === 0) {
             counterText.textContent = "جلسه‌ای اضافه نشده"
         }
-        else{
+        else {
             counterText.textContent = "جلسه‌ای با این مشخصات یافت نشد"
         }
     } else {
@@ -219,31 +219,31 @@ sessionForm.addEventListener("submit", event => {
     const status = newSessionData.get("session-state")
     if (status !== "planned" && status !== "done") return;
 
-    if(manageSessionsAction === "add"){
-    
+    if (manageSessionsAction === "add") {
+
         const id = updateIdCounter(sessionData)
-    
+
         const newSession = { id, title, minutes, status }
-    
+
         sessionData.push(newSession)
         updateLocalStorage()
         renderSessions(getFilteredSessions())
-    }else if(manageSessionsAction === "edit"){
+    } else if (manageSessionsAction === "edit") {
         sessionData = sessionData.map(session => {
-            if(session.id === Number(manageSessionsBtn.dataset.targetId)){
+            if (session.id === Number(manageSessionsBtn.dataset.targetId)) {
                 console.log(session)
                 const id = Number(manageSessionsBtn.dataset.targetId)
-                const editedSession = {id, title, minutes, status}
+                const editedSession = { id, title, minutes, status }
                 console.log(editedSession)
                 return editedSession
-            }else{
+            } else {
                 return session
             }
         })
         updateLocalStorage()
         renderSessions(getFilteredSessions())
         changeManageSessionsBtn("add")
-    }else{
+    } else {
         return
     }
 
@@ -258,33 +258,37 @@ formCancelBtn.addEventListener("click", event => {
 
 // Session List Buttons (Edit/ Delete Sessions)
 sessions.addEventListener("click", event => {
-    if(!(event.target instanceof Element)) return;
+    if (!(event.target instanceof Element)) return;
     // console.log(event.target)
     const btn = event.target.closest("button")
-    if(!btn || !sessions.contains(btn)) return;
+    if (!btn || !sessions.contains(btn)) return;
 
     const card = btn.closest(".session-card")
-    if(!card || !sessions.contains(card)) return;
+    if (!card || !sessions.contains(card)) return;
 
     const cardId = Number(card.dataset.sessionId)
 
-    if(btn.classList.contains("edit-button")){
+    if (btn.classList.contains("edit-button")) {
         console.log(`Editing Session ${cardId}`)
         const targetSession = sessionData.find(item => {
             return item.id === cardId
         })
 
-        if(!targetSession) return;
+        if (!targetSession) return;
 
         sessionFormTitle.value = targetSession.title
         sessionFormMinutes.value = targetSession.minutes
         sessionFormState.value = targetSession.status
-        
+
         changeManageSessionsBtn("edit", cardId)
-        
+
     }
 
-    if(btn.classList.contains("delete-button")){
+    if (btn.classList.contains("delete-button")) {
+        if (manageSessionsAction === "edit" && Number(manageSessionsBtn.dataset.targetId) === cardId) {
+            changeManageSessionsBtn("add")
+            sessionForm.reset()
+        }
         console.log(`Deleting Session ${cardId}`)
         sessionData = sessionData.filter(item => {
             return item.id !== cardId
