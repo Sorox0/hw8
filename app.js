@@ -20,7 +20,6 @@ const counterText = document.querySelector("#counter-text")
 const filter = document.querySelector("#filter")
 const searchInput = document.querySelector("#search-input")
 const filterState = document.querySelector("#filter-state") // all / planned / done
-
 // ============================================
 // Local Storage
 // ============================================
@@ -98,7 +97,8 @@ function changeManageSessionsBtn(state, targetId){
         throw new Error("Invalid Manage Sessions State")
     }
     else{
-        manageSessionsBtn.dataset.action, manageSessionsAction = state 
+        manageSessionsBtn.dataset.action = state
+        manageSessionsAction = state 
         
         if(manageSessionsAction === "edit"){
             manageSessionsBtn.value = "ویرایش"
@@ -112,6 +112,19 @@ function changeManageSessionsBtn(state, targetId){
         }
     }
 }
+// Filter
+function getFilteredSessions() {
+    return sessionData.filter(session => {
+        const matchesSearch = session.title
+            .toLowerCase()
+            .includes(searchInput.value.toLowerCase())
+
+        const matchesStatus =
+            filterState.value === "all" || session.status === filterState.value
+
+        return matchesSearch && matchesStatus
+    })
+}
 
 // ============================================
 // Render
@@ -119,7 +132,12 @@ function changeManageSessionsBtn(state, targetId){
 function renderSessions(data) {
     sessions.replaceChildren()
     if (data.length === 0) {
-        counterText.textContent = "جلسه‌ای اضافه نشده"
+        if(sessionData.length === 0){
+            counterText.textContent = "جلسه‌ای اضافه نشده"
+        }
+        else{
+            counterText.textContent = "جلسه‌ای با این مشخصات یافت نشد"
+        }
     } else {
         const totalMinutes = data.reduce((acc, curr) => {
             acc += curr.minutes
@@ -209,7 +227,7 @@ sessionForm.addEventListener("submit", event => {
     
         sessionData.push(newSession)
         updateLocalStorage()
-        renderSessions(sessionData)
+        renderSessions(getFilteredSessions())
     }else if(manageSessionsAction === "edit"){
         sessionData = sessionData.map(session => {
             if(session.id === Number(manageSessionsBtn.dataset.targetId)){
@@ -223,7 +241,7 @@ sessionForm.addEventListener("submit", event => {
             }
         })
         updateLocalStorage()
-        renderSessions(sessionData)
+        renderSessions(getFilteredSessions())
         changeManageSessionsBtn("add")
     }else{
         return
@@ -272,14 +290,16 @@ sessions.addEventListener("click", event => {
             return item.id !== cardId
         })
         updateLocalStorage()
-        renderSessions(sessionData)
+        renderSessions(getFilteredSessions())
     }
 
     // console.log(btn, card, cardId)
 })
 
 // Search / Filter Form
-
+filter.addEventListener("input", event => {
+    renderSessions(getFilteredSessions())
+})
 
 // ============================================
 // Runtime
@@ -294,5 +314,5 @@ renderSessions(sessionData)
 //todo local storage UPDATE: Done for Now
 //todo add sessions UPDATE: Done for Now
 //todo edit sessions UPDATE: Done for Now
-//todo search and filter
+//todo search and filter UPDATE: Done for Now
 //todo URL and searchparams
