@@ -25,7 +25,7 @@ const filterState = document.querySelector("#filter-state") // all / planned / d
 // ============================================
 
 function getLocalStorage() {
-    const savedData = localStorage.getItem("sessionData")
+    const savedData = localStorage.getItem("study:v1")
     let Data = savedData ? JSON.parse(savedData) : []
     if (!isValidSession(Data)) {
         throw new Error("Invalid Local Storage Session Data")
@@ -34,7 +34,7 @@ function getLocalStorage() {
 }
 
 function updateLocalStorage() {
-    localStorage.setItem("sessionData", JSON.stringify(sessionData))
+    localStorage.setItem("study:v1", JSON.stringify(sessionData))
 }
 
 // ============================================
@@ -42,6 +42,7 @@ function updateLocalStorage() {
 // ============================================
 // Local Storage Validation
 function isValidSession(sessions) {
+    if (!Array.isArray(sessions)) return false
     return sessions?.every(session => {
         return (
             session !== null &&
