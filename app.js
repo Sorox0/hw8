@@ -3,6 +3,10 @@ import { tempData } from "./scripts/data.js"
 // ============================================
 // Variables
 // ============================================
+// Page URL
+const url = new URL(window.location.href);
+let search = url.searchParams.get("q")
+let state = url.searchParams.get("state")
 // Manage Sessions Form
 const sessionForm = document.querySelector("#session-form")
 const sessionFormTitle = document.querySelector("#session-title")
@@ -93,6 +97,7 @@ function updateIdCounter(data) {
     return maxId ? maxId + 1 : 1
 }
 
+// Manage Sessions Switch
 function changeManageSessionsBtn(state, targetId) {
     if (typeof state !== "string" || !(state === "add" || state === "edit")) {
         throw new Error("Invalid Manage Sessions State")
@@ -115,16 +120,19 @@ function changeManageSessionsBtn(state, targetId) {
 }
 // Filter
 function getFilteredSessions() {
+    search = url.searchParams.get("q")
+    state = url.searchParams.get("state")
     return sessionData.filter(session => {
         const matchesSearch = session.title
             .toLowerCase()
-            .includes(searchInput.value.toLowerCase())
+            .includes(search.toLowerCase())
 
         const matchesStatus =
-            filterState.value === "all" || session.status === filterState.value
+            state === "all" || session.status === state
 
         return matchesSearch && matchesStatus
     })
+
 }
 
 // ============================================
@@ -251,6 +259,7 @@ sessionForm.addEventListener("submit", event => {
 
     sessionForm.reset()
 })
+
 // Canceling Manage Sessions (works just as fine without this, lol)
 formCancelBtn.addEventListener("click", event => {
     changeManageSessionsBtn("add")
@@ -303,7 +312,12 @@ sessions.addEventListener("click", event => {
 
 // Search / Filter Form
 filter.addEventListener("input", event => {
+    event.preventDefault()
+    url.searchParams.set("q", searchInput.value)
+    url.searchParams.set("state", filterState.value)
+    history.replaceState(null, "", url)
     renderSessions(getFilteredSessions())
+
 })
 
 // ============================================
@@ -320,4 +334,4 @@ renderSessions(sessionData)
 //todo add sessions UPDATE: Done for Now
 //todo edit sessions UPDATE: Done for Now
 //todo search and filter UPDATE: Done for Now
-//todo URL and searchparams
+//todo URL and searchparams UPDATE: Done for Now
