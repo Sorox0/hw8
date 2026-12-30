@@ -5,8 +5,8 @@ import { tempData } from "./scripts/data.js"
 // ============================================
 // Page URL
 const url = new URL(window.location.href);
-let search = url.searchParams.get("q")
-let state = url.searchParams.get("state")
+let search = url.searchParams.get("q") || "" //don't want it in the open
+let state = url.searchParams.get("state") || "all" //don't want it in the open
 // Manage Sessions Form
 const sessionForm = document.querySelector("#session-form")
 const sessionFormTitle = document.querySelector("#session-title")
@@ -120,8 +120,7 @@ function changeManageSessionsBtn(state, targetId) {
 }
 // Filter
 function getFilteredSessions() {
-    search = url.searchParams.get("q")
-    state = url.searchParams.get("state")
+    loadFiltersFromURL()
     return sessionData.filter(session => {
         const matchesSearch = session.title
             .toLowerCase()
@@ -133,6 +132,19 @@ function getFilteredSessions() {
         return matchesSearch && matchesStatus
     })
 
+}
+
+function loadFiltersFromURL() {
+    search = url.searchParams.get("q") || ""
+    state = url.searchParams.get("state") || "all"
+
+    searchInput.value = search
+    filterState.value = state
+}
+
+function updatePage(){
+    loadFiltersFromURL()
+    renderSessions(getFilteredSessions())
 }
 
 // ============================================
@@ -236,7 +248,7 @@ sessionForm.addEventListener("submit", event => {
 
         sessionData.push(newSession)
         updateLocalStorage()
-        renderSessions(getFilteredSessions())
+        updatePage()
     } else if (manageSessionsAction === "edit") {
         sessionData = sessionData.map(session => {
             if (session.id === Number(manageSessionsBtn.dataset.targetId)) {
@@ -250,7 +262,7 @@ sessionForm.addEventListener("submit", event => {
             }
         })
         updateLocalStorage()
-        renderSessions(getFilteredSessions())
+        updatePage()
         changeManageSessionsBtn("add")
     } else {
         return
@@ -304,7 +316,7 @@ sessions.addEventListener("click", event => {
             return item.id !== cardId
         })
         updateLocalStorage()
-        renderSessions(getFilteredSessions())
+        updatePage()
     }
 
     // console.log(btn, card, cardId)
@@ -313,10 +325,21 @@ sessions.addEventListener("click", event => {
 // Search / Filter Form
 filter.addEventListener("input", event => {
     event.preventDefault()
-    url.searchParams.set("q", searchInput.value)
-    url.searchParams.set("state", filterState.value)
+
+    if (searchInput.value.trim()) {
+        url.searchParams.set("q", searchInput.value.trim())
+    } else {
+        url.searchParams.delete("q")
+    }
+
+    if (filterState.value !== "all") {
+        url.searchParams.set("state", filterState.value)
+    } else {
+        url.searchParams.delete("state")
+    }
+
     history.replaceState(null, "", url)
-    renderSessions(getFilteredSessions())
+    updatePage()
 
 })
 
@@ -324,7 +347,8 @@ filter.addEventListener("input", event => {
 // Runtime
 // ============================================
 let sessionData = getLocalStorage()
-renderSessions(sessionData)
+
+updatePage()
 
 // ============================================
 // Notes
